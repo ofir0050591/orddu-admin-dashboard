@@ -82,7 +82,7 @@ export default function BookingsPage() {
 
   const queryKey = ["admin", "bookings", { q, status, page }];
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, error } = useQuery({
     queryKey,
     queryFn: () =>
       adminApi.getBookings({
@@ -161,6 +161,11 @@ export default function BookingsPage() {
           {Array.from({ length: 6 }).map((_, i) => (
             <Skeleton key={i} className="h-16 w-full rounded-xl" />
           ))}
+        </div>
+      ) : error ? (
+        <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+          <p className="font-medium">Failed to load bookings</p>
+          <p className="mt-1 font-mono text-xs break-all">{String(error)}</p>
         </div>
       ) : !data?.bookings?.length ? (
         <div className="text-center py-16 text-gray-400">
