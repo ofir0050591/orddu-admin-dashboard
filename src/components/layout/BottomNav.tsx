@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "wouter";
-import { LayoutDashboard, CheckSquare, Users, AlertTriangle, MessageSquare } from "lucide-react";
+import { LayoutDashboard, CheckSquare, Users, AlertTriangle, MessageSquare, CalendarDays } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/lib/supabase";
 
@@ -43,6 +43,7 @@ export function BottomNav() {
     { href: "/", label: "Dashboard", icon: LayoutDashboard, badge: 0 },
     { href: "/verifications", label: "Verify", icon: CheckSquare, badge: 0 },
     { href: "/users", label: "Users", icon: Users, badge: 0 },
+    { href: "/bookings", label: "Bookings", icon: CalendarDays, badge: 0 },
     { href: "/reports", label: "Reports", icon: AlertTriangle, badge: 0 },
     { href: "/support", label: "Support", icon: MessageSquare, badge: unread },
   ];

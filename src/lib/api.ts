@@ -149,6 +149,25 @@ export type PaginatedResponse<T> = {
   page_size: number;
 };
 
+export type BookingListRow = {
+  id: string;
+  status: string;
+  service_type: string | null;
+  scheduled_start: string;
+  duration_min: number;
+  client_id: string;
+  walker_id: string;
+  client_name: string | null;
+  walker_name: string | null;
+};
+
+export type BookingsListResponse = {
+  bookings: BookingListRow[];
+  total: number;
+  page: number;
+  page_size: number;
+};
+
 export const adminApi = {
   getDashboard: () => adminFetch("/api/admin/dashboard") as Promise<DashboardStats>,
 
@@ -218,4 +237,7 @@ export const adminApi = {
     reason: string;
   }) =>
     adminFetch("/api/public/bookings/admin-force-reschedule", { method: "POST", body: JSON.stringify(b) }),
+
+  getBookings: (params: { status?: string; q?: string; page?: number; page_size?: number }) =>
+    adminFetch(`/api/admin/bookings?${qs(params)}`) as Promise<BookingsListResponse>,
 };

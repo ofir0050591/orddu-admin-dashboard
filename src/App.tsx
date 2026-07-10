@@ -16,6 +16,7 @@ import SystemConfigPage from "@/pages/SystemConfigPage";
 import AuditLogPage from "@/pages/AuditLogPage";
 import SupportPage from "@/pages/SupportPage";
 import SupportThreadPage from "@/pages/SupportThreadPage";
+import BookingsPage from "@/pages/BookingsPage";
 import NotFound from "@/pages/not-found";
 import { supabase } from "@/lib/supabase";
 
@@ -41,6 +42,7 @@ function ProtectedRoutes() {
         <Route path="/audit-log" component={AuditLogPage} />
         <Route path="/support/:id" component={SupportThreadPage} />
         <Route path="/support" component={SupportPage} />
+        <Route path="/bookings" component={BookingsPage} />
         <Route component={NotFound} />
       </Switch>
     </AdminLayout>
