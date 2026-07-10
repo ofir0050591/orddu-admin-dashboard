@@ -80,6 +80,7 @@ export type BookingRow = {
   scheduled_start: string;
   duration_min: number;
   created_at: string;
+  service_type?: string;
 };
 
 export type ReportRow = {
@@ -108,6 +109,7 @@ export type SupportThread = {
   status: "OPEN" | "PENDING" | "RESOLVED" | "CLOSED";
   priority: "LOW" | "NORMAL" | "HIGH" | "URGENT";
   assigned_admin_id: string | null;
+  booking_id: string | null;
   user_unread_count: number;
   admin_unread_count: number;
   last_message_at: string | null;
@@ -201,4 +203,19 @@ export const adminApi = {
     format?: string;
   }) =>
     adminFetch(`/api/admin/audit-log?${qs(params)}`) as Promise<PaginatedResponse<AuditLogRow>>,
+
+  adminOverrideBooking: (b: {
+    booking_id: string;
+    action: "FORCE_CANCEL" | "FORCE_COMPLETE";
+    reason: string;
+  }) =>
+    adminFetch("/api/public/bookings/admin-override", { method: "POST", body: JSON.stringify(b) }),
+
+  adminForceReschedule: (b: {
+    booking_id: string;
+    new_scheduled_start: string;
+    new_duration_min: number;
+    reason: string;
+  }) =>
+    adminFetch("/api/public/bookings/admin-force-reschedule", { method: "POST", body: JSON.stringify(b) }),
 };

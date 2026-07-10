@@ -12,6 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ArrowLeft, User, Ban, CheckCircle } from "lucide-react";
 import { format } from "date-fns";
 import { toast } from "sonner";
+import { BookingActionMenu } from "@/components/bookings/BookingActions";
 
 export default function UserDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -142,16 +143,25 @@ export default function UserDetailPage() {
         <TabsContent value="bookings" className="mt-3 space-y-2">
           {user.recent_bookings?.length ? (
             user.recent_bookings.map((b) => (
-              <div key={b.id} className="bg-white rounded-lg border p-3 flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-medium text-gray-900">{format(new Date(b.scheduled_start), "MMM d, yyyy HH:mm")}</p>
-                  <p className="text-xs text-gray-500">{b.duration_min} min</p>
+              <div key={b.id} className="bg-white rounded-lg border p-3 flex items-center justify-between gap-2">
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-medium text-gray-900">
+                    {format(new Date(b.scheduled_start), "MMM d, yyyy HH:mm")}
+                  </p>
+                  <p className="text-xs text-gray-500">
+                    {b.service_type ? `${b.service_type} · ` : ""}{b.duration_min} min
+                  </p>
                 </div>
-                <span className={`px-2 py-0.5 rounded-full text-xs font-medium ${
+                <span className={`px-2 py-0.5 rounded-full text-xs font-medium shrink-0 ${
                   b.status === "COMPLETED" ? "bg-green-100 text-green-800" :
                   b.status.includes("CANCEL") ? "bg-red-100 text-red-800" :
+                  b.status === "ACTIVE" ? "bg-blue-100 text-blue-800" :
                   "bg-gray-100 text-gray-700"
                 }`}>{b.status}</span>
+                <BookingActionMenu
+                  booking={b}
+                  onSuccess={() => qc.invalidateQueries({ queryKey: ["admin", "user", id] })}
+                />
               </div>
             ))
           ) : (

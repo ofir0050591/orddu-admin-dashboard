@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import { adminApi, SupportThread, SupportMessage } from "@/lib/api";
+import { BookingInterventionCard, BookingSummary } from "@/components/bookings/BookingActions";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -128,6 +129,33 @@ export function SupportConversation({ threadId, onBack }: Props) {
     queryFn: () => adminApi.getUsers({ role: "admin", page_size: 100 }),
   });
   const admins = adminsData?.data ?? [];
+
+  const { data: linkedBooking, refetch: refetchBooking } = useQuery({
+    queryKey: ["admin", "support-booking", thread?.booking_id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("booking")
+        .select(`
+          id, status, scheduled_start, duration_min, service_type,
+          client:profiles!client_id(full_name),
+          walker:profiles!walker_id(full_name)
+        `)
+        .eq("id", thread!.booking_id!)
+        .single();
+      if (error) throw error;
+      const b = data as Record<string, unknown>;
+      return {
+        id: b.id as string,
+        status: b.status as string,
+        scheduled_start: b.scheduled_start as string,
+        duration_min: b.duration_min as number,
+        service_type: b.service_type as string | undefined,
+        client_name: (b.client as { full_name?: string } | null)?.full_name,
+        walker_name: (b.walker as { full_name?: string } | null)?.full_name,
+      } satisfies BookingSummary;
+    },
+    enabled: !!thread?.booking_id,
+  });
 
   useEffect(() => {
     if (!threadId) return;
@@ -341,6 +369,14 @@ export function SupportConversation({ threadId, onBack }: Props) {
             </div>
           )}
         </div>
+      )}
+
+      {/* Booking intervention card */}
+      {linkedBooking && (
+        <BookingInterventionCard
+          booking={linkedBooking}
+          onSuccess={() => refetchBooking()}
+        />
       )}
 
       {/* Message list */}
