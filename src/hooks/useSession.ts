@@ -52,8 +52,28 @@ export function useSession(): SessionState {
       load(session);
     });
 
+    // M-13: onAuthStateChange only fires ~hourly, so isAdmin could stay stale
+    // after a role revoke. Re-query the admin role every 5 min and demote in
+    // place. (Backend requireRole already enforces every request — this just
+    // stops a de-adminned user seeing stale admin UI until reload.)
+    const roleInterval = setInterval(async () => {
+      const { data } = await supabase.auth.getSession();
+      const session = data.session;
+      if (!session) return;
+      const { data: roleRow } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", session.user.id)
+        .eq("role", "admin")
+        .maybeSingle();
+      if (mounted) {
+        setState((prev) => (prev.isAdmin === !!roleRow ? prev : { ...prev, isAdmin: !!roleRow }));
+      }
+    }, 5 * 60 * 1000);
+
     return () => {
       mounted = false;
+      clearInterval(roleInterval);
       sub.subscription.unsubscribe();
     };
   }, []);
