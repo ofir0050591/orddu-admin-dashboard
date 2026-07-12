@@ -133,25 +133,35 @@ export function SupportConversation({ threadId, onBack }: Props) {
   const { data: linkedBooking, refetch: refetchBooking } = useQuery({
     queryKey: ["admin", "support-booking", thread?.booking_id],
     queryFn: async () => {
+      // booking.client_id / walker_id have no FK to profiles in the schema,
+      // so the PostgREST embedded-join syntax (profiles!client_id) errors and
+      // the whole query throws — leaving the card blank and the thread showing
+      // only a bare booking id. Fetch the booking, then resolve the two party
+      // names in a separate query instead.
       const { data, error } = await supabase
         .from("booking")
-        .select(`
-          id, status, scheduled_start, duration_min, service_type,
-          client:profiles!client_id(full_name),
-          walker:profiles!walker_id(full_name)
-        `)
+        .select("id, status, scheduled_start, duration_min, service_type, client_id, walker_id")
         .eq("id", thread!.booking_id!)
         .single();
       if (error) throw error;
       const b = data as Record<string, unknown>;
+
+      const partyIds = [b.client_id, b.walker_id].filter(Boolean) as string[];
+      const { data: parties } = partyIds.length
+        ? await supabase.from("profiles").select("id, full_name").in("id", partyIds)
+        : { data: [] as { id: string; full_name?: string }[] };
+      const nameById = Object.fromEntries(
+        (parties ?? []).map((p) => [p.id, p.full_name])
+      );
+
       return {
         id: b.id as string,
         status: b.status as string,
         scheduled_start: b.scheduled_start as string,
         duration_min: b.duration_min as number,
         service_type: b.service_type as string | undefined,
-        client_name: (b.client as { full_name?: string } | null)?.full_name,
-        walker_name: (b.walker as { full_name?: string } | null)?.full_name,
+        client_name: nameById[b.client_id as string],
+        walker_name: nameById[b.walker_id as string],
       } satisfies BookingSummary;
     },
     enabled: !!thread?.booking_id,
